@@ -10,4 +10,4 @@ type t =
   | `Object of (string * t) list
   | `Array of t list
   ]
-[@@deriving sexp_of ~stackify]
+[@@deriving sexp_of]

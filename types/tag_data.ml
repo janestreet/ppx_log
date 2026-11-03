@@ -9,24 +9,24 @@ type t =
   | Bool of bool
   | Sexp of Sexp.t
   | Json of Jsonaf.t
-[@@deriving sexp_of ~stackify, variants]
+[@@deriving sexp_of]
 
 module With_type_label = struct
-  type nonrec t = t [@@deriving sexp_of ~stackify]
+  type nonrec t = t [@@deriving sexp_of]
 end
 
 module Without_type_label = struct
   type nonrec t = t
 
-  let%template[@alloc a = (heap, stack)] sexp_of_t t =
-    match[@exclave_if_stack a] t with
-    | Int x -> ([%sexp_of: int] [@alloc a]) x
-    | Char x -> ([%sexp_of: char] [@alloc a]) x
-    | Float x -> ([%sexp_of: float] [@alloc a]) x
-    | String x -> ([%sexp_of: string] [@alloc a]) x
-    | Bool x -> ([%sexp_of: bool] [@alloc a]) x
+  let sexp_of_t t =
+    match t with
+    | Int x -> [%sexp_of: int] x
+    | Char x -> [%sexp_of: char] x
+    | Float x -> [%sexp_of: float] x
+    | String x -> [%sexp_of: string] x
+    | Bool x -> [%sexp_of: bool] x
     | Sexp x -> x
-    | Json x -> ([%sexp_of: Jsonaf.t] [@alloc a]) x
+    | Json x -> [%sexp_of: Jsonaf.t] x
   ;;
 
   let to_string = function

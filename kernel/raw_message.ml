@@ -1,4 +1,4 @@
-open! Base
+open! Ppx_helpers.Base_lite
 open! Import
 open! Ppxlib
 
@@ -21,8 +21,7 @@ let pattern () =
 let render { args; loc } =
   let open (val Ast_builder.make loc) in
   let message_sexp_expr =
-    Message_sexp.of_extension_payload args ~loc
-    |> Message_sexp.render ~render_with_additional_parentheses:false
+    Message_sexp.of_extension_payload args ~loc |> Message_sexp.render
   in
   [%expr [%e Message_source.render { loc }], `Structured [%e message_sexp_expr]]
 ;;

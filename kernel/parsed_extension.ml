@@ -1,4 +1,4 @@
-open! Base
+open! Ppx_helpers.Base_lite
 open! Import
 open Ppxlib
 
@@ -11,17 +11,12 @@ let time_attr = single_expr_attr "time"
 let level_attr = single_expr_attr "level"
 let loc_attr = single_expr_attr "loc"
 
-let legacy_add_extra_tag_parentheses_attr =
-  Attribute.declare "legacy_tag_parentheses" Pstr_eval Ast_pattern.(pstr nil) ()
-;;
-
 type t =
   { args : expression
   ; tags_attr : expression option
   ; level_attr : expression option
   ; time_attr : expression option
   ; loc_attr : expression option
-  ; legacy_add_extra_tag_parentheses : bool
   }
 
 let pattern () =
@@ -33,8 +28,6 @@ let pattern () =
     ; level_attr = Attribute.get level_attr decl
     ; time_attr = Attribute.get time_attr decl
     ; loc_attr = Attribute.get loc_attr decl
-    ; legacy_add_extra_tag_parentheses =
-        Attribute.get legacy_add_extra_tag_parentheses_attr decl |> Option.is_some
     }
     |> f)
 ;;

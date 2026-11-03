@@ -63,8 +63,7 @@ In general, you should use the syntax above as it preserves the most structural
 information about a message to downstream `Async.Log` outputs.
 
 However, for compatibility with previous APIs of async log, there's additional syntax for
-printing sexps directly, printing formatted strings, as well as printing with extra
-parentheses.
+printing sexps directly and printing formatted strings.
 
 ```ocaml
 # let s = [%sexp (1234 : int)] in [%log.sexp s]
@@ -78,9 +77,6 @@ hello 3
 - : unit = ()
 # [%log "hello" (3 : int)]
 (hello(3 3))
-- : unit = ()
-# [%log "hello" (3 : int) [@@legacy_tag_parentheses]]
-(hello((3 3)))
 - : unit = ()
 ```
 

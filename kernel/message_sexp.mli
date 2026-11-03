@@ -1,4 +1,4 @@
-open! Base
+open! Ppx_helpers.Base_lite
 open! Import
 open Ppxlib
 
@@ -6,4 +6,4 @@ open Ppxlib
 type t
 
 val of_extension_payload : Extension_payload.t -> loc:location -> t
-val render : t -> render_with_additional_parentheses:bool -> expression
+val render : t -> expression
