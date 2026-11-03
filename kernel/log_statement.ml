@@ -1,9 +1,9 @@
-open! Base
+open! Ppx_helpers.Base_lite
 open! Import
 open Ppxlib
 
 type t =
-  { format : [ `Message_with_extra_tag_parentheses | Extension_kind.Format.t ]
+  { format : Extension_kind.Format.t
   ; log : expression Log_kind.t
   ; args : Extension_payload.t
   ; level : Optional_arg.t
@@ -43,13 +43,7 @@ let tags ~tags_attr ~loc ~log_source_position =
 
 let create
   { Extension_kind.format; log_kind; level = extension_name_level }
-  { Parsed_extension.args
-  ; tags_attr
-  ; level_attr
-  ; time_attr
-  ; loc_attr
-  ; legacy_add_extra_tag_parentheses
-  }
+  { Parsed_extension.args; tags_attr; level_attr; time_attr; loc_attr }
   ~loc
   ~log_source_position
   =
@@ -57,14 +51,6 @@ let create
   let legacy_tags = tags ~tags_attr ~loc ~log_source_position in
   let level = level_arg ~level_attr ~extension_name_level ~loc in
   let time = Optional_arg.of_optional_expr time_attr in
-  let format =
-    match format with
-    | `Message ->
-      if legacy_add_extra_tag_parentheses
-      then `Message_with_extra_tag_parentheses
-      else `Message
-    | (`Printf | `Sexp | `String | `Raw) as format -> format
-  in
   let log, args =
     match log_kind with
     | `Global | `Explicit_global -> `Global, Extension_payload.Expression args
@@ -79,22 +65,12 @@ let create
   { format; log; args; level; time; legacy_tags; loc_override = loc_attr; loc }
 ;;
 
-let message_data
-  (format : [< `Message | `Message_with_extra_tag_parentheses | `Sexp | `String ])
-  extension_payload
-  ~loc
-  =
+let message_data (format : [< `Message | `Sexp | `String ]) extension_payload ~loc =
   let open (val Ast_builder.make loc) in
   match format with
-  | (`Message | `Message_with_extra_tag_parentheses) as format ->
-    let render_with_additional_parentheses =
-      match format with
-      | `Message -> false
-      | `Message_with_extra_tag_parentheses -> true
-    in
+  | `Message ->
     let payload =
-      Message_sexp.of_extension_payload extension_payload ~loc
-      |> Message_sexp.render ~render_with_additional_parentheses
+      Message_sexp.of_extension_payload extension_payload ~loc |> Message_sexp.render
     in
     [%expr `Structured [%e payload]]
   | `Sexp ->
@@ -196,7 +172,7 @@ let render { format; log; args; level; time; legacy_tags; loc_override; loc } =
       (* [%log.raw* my_expr] assumes [my_expr] is a [Message_source.t * Message_data.t] *)
       let source, data = get_tuple_from_expression args ~loc in
       make_log_statement ~source data ()
-    | (`String | `Sexp | `Message | `Message_with_extra_tag_parentheses) as format ->
+    | (`String | `Sexp | `Message) as format ->
       make_log_statement (message_data format args ~loc) ()
   in
   [%expr

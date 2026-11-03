@@ -65,7 +65,7 @@ let%expect_test "*_sexp and *_format extensions" =
   return ()
 ;;
 
-let%expect_test "legacy tag parentheses" =
+let%expect_test "message tag parentheses" =
   Log.Global.For_testing.use_test_output ();
   let test log expect =
     log ();
@@ -73,52 +73,38 @@ let%expect_test "legacy tag parentheses" =
     [%test_result: Sexp.t] ([%expect.output] |> Sexp.of_string) ~expect;
     print_s expect
   in
-  let%bind () =
-    test (fun () -> [%log "test" [@@legacy_tag_parentheses]]) [%sexp "test"]
-  in
+  let%bind () = test (fun () -> [%log "test"]) (Sexp.of_string "test") in
   [%expect {| test |}];
   let i = 5 in
   let%bind () =
-    test
-      (fun () -> [%log "test" (i : int) [@@legacy_tag_parentheses]])
-      [%sexp "test", { i : int }]
+    test (fun () -> [%log "test" (i : int)]) (Sexp.of_string "(test (i 5))")
   in
-  [%expect {| (test ((i 5))) |}];
+  [%expect {| (test (i 5)) |}];
   let%bind () =
     test
-      (fun () -> [%log "test" (i : int) (i : int) [@@legacy_tag_parentheses]])
-      [%sexp "test", { i : int; i : int }]
+      (fun () -> [%log "test" (i : int) (i : int)])
+      (Sexp.of_string "(test (i 5) (i 5))")
   in
-  [%expect {| (test ((i 5) (i 5))) |}];
+  [%expect {| (test (i 5) (i 5)) |}];
   let%bind () =
-    test
-      (fun () -> [%log "" (i : int) (i : int) [@@legacy_tag_parentheses]])
-      [%sexp { i : int; i : int }]
+    test (fun () -> [%log "" (i : int) (i : int)]) (Sexp.of_string "((i 5) (i 5))")
   in
   [%expect {| ((i 5) (i 5)) |}];
+  let%bind () = test (fun () -> [%log "" (i : int)]) (Sexp.of_string "(i 5)") in
+  [%expect {| (i 5) |}];
+  let%bind () = test (fun () -> [%log (i : int)]) (Sexp.of_string "(i 5)") in
+  [%expect {| (i 5) |}];
   let%bind () =
-    test (fun () -> [%log "" (i : int) [@@legacy_tag_parentheses]]) [%sexp { i : int }]
-  in
-  [%expect {| ((i 5)) |}];
-  let%bind () =
-    test (fun () -> [%log (i : int) [@@legacy_tag_parentheses]]) [%sexp { i : int }]
-  in
-  [%expect {| ((i 5)) |}];
-  let%bind () =
-    test
-      (fun () -> [%log (i : int) (i : int) [@@legacy_tag_parentheses]])
-      [%sexp { i : int; i : int }]
+    test (fun () -> [%log (i : int) (i : int)]) (Sexp.of_string "((i 5) (i 5))")
   in
   [%expect {| ((i 5) (i 5)) |}];
-  let%bind () = test (fun () -> [%log "" [@@legacy_tag_parentheses]]) [%sexp ()] in
+  let%bind () = test (fun () -> [%log ""]) (Sexp.of_string "()") in
   [%expect {| () |}];
   let%bind () =
-    test
-      (fun () -> [%log.t (force Log.Global.log) ~a:123 [@@legacy_tag_parentheses]])
-      [%sexp { a = 123 }]
+    test (fun () -> [%log.t (force Log.Global.log) ~a:123]) (Sexp.of_string "(a 123)")
   in
-  [%expect {| ((a 123)) |}];
-  let%bind () = test (fun () -> [%log 123 [@@legacy_tag_parentheses]]) [%sexp 123] in
+  [%expect {| (a 123) |}];
+  let%bind () = test (fun () -> [%log 123]) (Sexp.of_string "123") in
   [%expect {| 123 |}];
   Deferred.unit
 ;;
@@ -170,7 +156,7 @@ let%expect_test "logging with raw_message and `Raw format" =
   [%expect
     {|
     ((hi (i 1))
-     ((source "ppx/ppx_log/test/test_log_extensions.ml:156 (Ppx_log_test)")))
+     ((source "ppx/ppx_log/test/test_log_extensions.ml:142 (Ppx_log_test)")))
     |}];
   return ()
 ;;

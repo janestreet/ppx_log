@@ -1,4 +1,4 @@
-open! Base
+open! Ppx_helpers.Base_lite
 open! Import
 open Ppxlib
 
@@ -58,15 +58,8 @@ let render_message_label ~loc = function
   | Some (`String_expr expr) -> [%expr Some (String [%e expr])]
 ;;
 
-let render { message_label; tags; loc } ~render_with_additional_parentheses =
+let render { message_label; tags; loc } =
   let message_label = render_message_label message_label ~loc in
   let tags = List.map tags ~f:Log_tag.parse_arg |> Log_tag.render_list ~loc in
-  if render_with_additional_parentheses
-  then
-    [%expr
-      Ppx_log_types.Message_sexp.create
-        [%e message_label]
-        ~tags:[%e tags]
-        ~legacy_render_with_additional_parentheses:true]
-  else [%expr Ppx_log_types.Message_sexp.create [%e message_label] ~tags:[%e tags]]
+  [%expr Ppx_log_types.Message_sexp.create [%e message_label] ~tags:[%e tags]]
 ;;

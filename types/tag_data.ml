@@ -9,7 +9,7 @@ type t =
   | Bool of bool
   | Sexp of Sexp.t
   | Json of Jsonaf.t
-[@@deriving sexp_of ~stackify, variants]
+[@@deriving sexp_of ~stackify]
 
 module With_type_label = struct
   type nonrec t = t [@@deriving sexp_of ~stackify]

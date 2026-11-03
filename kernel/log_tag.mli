@@ -1,4 +1,4 @@
-open! Base
+open! Ppx_helpers.Base_lite
 open! Import
 open! Ppxlib
 
@@ -7,7 +7,9 @@ type t =
   ; label_is_optional : bool
   ; data : Tag_data.t loc
   }
-[@@deriving fields ~getters]
+[@@deriving sexp_of]
+
+val label : t -> label
 
 (** order by the [label]s *)
 val%template compare_label : t @ m -> t @ m -> int

@@ -23,13 +23,13 @@ module Private = struct
   ;;
 
   let%expect_test "libname_from_module_name example" =
-    print_string (libname ~module_name:Stdlib.__MODULE__);
+    Stdlib.print_string (libname ~module_name:Stdlib.__MODULE__);
     [%expect "Ppx_log_types"];
-    print_string (libname ~module_name:"Lib_name");
+    Stdlib.print_string (libname ~module_name:"Lib_name");
     [%expect "Lib_name"];
-    print_string (libname ~module_name:"Lib_name2__module_name");
+    Stdlib.print_string (libname ~module_name:"Lib_name2__module_name");
     [%expect "Lib_name2"];
-    print_string (libname ~module_name:"Lib_name3__module_name__more_stuff");
+    Stdlib.print_string (libname ~module_name:"Lib_name3__module_name__more_stuff");
     [%expect "Lib_name3"]
   ;;
 

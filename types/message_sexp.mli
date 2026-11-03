@@ -13,11 +13,7 @@ end
     distinguishes the message label from the typed list of tags that follow. *)
 type t : immutable_data
 
-val create
-  :  ?legacy_render_with_additional_parentheses:bool
-  -> Label.t option
-  -> tags:Log_tag.t list
-  -> t
+val create : Label.t option -> tags:Log_tag.t list -> t
 
 (** [label] is [None] in cases like [%log.t log (tag1 : t1) ...] or
     [%log.global "" (tag1 : t1) ...]. *)
